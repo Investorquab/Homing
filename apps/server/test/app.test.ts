@@ -335,6 +335,11 @@ describe('hardening', () => {
     expect(await trav.text()).not.toContain('root:')
   })
 
+  it('tells the landing page which bot to open', async () => {
+    const info = await call('/api/info')
+    expect(info.body).toEqual({ botUsername: 'HomingTestBot', botUrl: 'https://t.me/HomingTestBot', voice: true })
+  })
+
   it('answers CORS preflight and health checks', async () => {
     const pre = await fetch(`${app.url}/api/state`, { method: 'OPTIONS' })
     expect(pre.status).toBe(204)

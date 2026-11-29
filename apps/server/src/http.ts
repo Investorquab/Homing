@@ -218,6 +218,10 @@ export function createHttpServer(deps: HttpDeps) {
       return sendJson(res, 200, body)
     }
 
+    if (path === '/api/info' && method === 'GET') {
+      return sendJson(res, 200, { botUsername: deps.botUsername(), botUrl: `https://t.me/${deps.botUsername()}`, voice: deps.transcribe !== null })
+    }
+
     const pairMatch = /^\/api\/pair\/([A-Za-z0-9_-]{10,64})$/.exec(path)
     if (pairMatch && method === 'GET') {
       if (!statusLimiter.allow(clientIp(req))) throw new HttpError(429, 'slow down')
