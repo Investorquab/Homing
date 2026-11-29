@@ -26,6 +26,7 @@ export const MAX_VOICE_REPLY_CHARS = 280
 
 /** Clean a transcript before it can be sent: one line, trimmed, bounded. */
 export function cleanVoiceText(raw: string): string | null {
+  // eslint-disable-next-line no-control-regex -- stripping control characters is the point
   const text = raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim()
   if (!text) return null
   return text.length > MAX_VOICE_REPLY_CHARS ? `${text.slice(0, MAX_VOICE_REPLY_CHARS - 1)}…` : text
