@@ -13,7 +13,7 @@ Homing was built by one developer working with **Claude Code**, an AI coding age
 **Claude Code did, under those rules:**
 
 - **Research.**
-  - Read the event rules and all 209 builds already in the gallery (through the gallery's API), to find a moment nobody had covered. About 60 entries were Telegram inbox apps and about 60 were crypto dashboards; none used Telegram live location.
+  - Read the event rules and all 209 builds already in the gallery (through the gallery's API), to find a moment nobody had covered. About 60 entries were Telegram inbox apps and about 60 were crypto dashboards; none of their public descriptions mentioned Telegram live location.
   - Read the Even Hub docs and SDK type definitions.
 - **Feasibility spikes before building.**
   - Ran the official template in the Even Hub simulator, headless.
