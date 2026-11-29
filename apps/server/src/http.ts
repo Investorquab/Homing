@@ -141,11 +141,20 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
   }
 }
 
-function clientIp(req: IncomingMessage): string {
-  // Behind the bundled Caddy proxy the real IP is in x-forwarded-for.
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
+
+/**
+ * The caller's IP for rate limits. X-Forwarded-For is trusted only from the
+ * local reverse proxy (the app listens on 127.0.0.1 behind Caddy), and then
+ * only its last entry, which the proxy itself appended; earlier entries are
+ * whatever the client wrote.
+ */
+export function clientIp(req: IncomingMessage): string {
+  const remote = req.socket.remoteAddress ?? 'unknown'
+  if (!LOOPBACK.has(remote)) return remote
   const fwd = req.headers['x-forwarded-for']
-  const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0]?.trim()
-  return first || req.socket.remoteAddress || 'unknown'
+  const last = (Array.isArray(fwd) ? fwd.join(',') : fwd)?.split(',').pop()?.trim()
+  return last || remote
 }
 
 function optionalNumber(v: unknown, min: number, max: number): number | undefined {
@@ -276,7 +285,7 @@ export function createHttpServer(deps: HttpDeps) {
     }
 
     if (path === '/api/reply' && method === 'POST') {
-      if (!replyLimiter.allow(device.id)) throw new HttpError(429, 'slow down')
+      if (!replyLimiter.allow(`tg:${device.telegramUserId}`)) throw new HttpError(429, 'slow down')
       const b = await readJson(req)
       const friendId = typeof b.friendId === 'string' ? b.friendId : ''
       const share = store.viewFor(device).shareOwners.get(friendId)
@@ -299,7 +308,8 @@ export function createHttpServer(deps: HttpDeps) {
 
     if (path === '/api/voice' && method === 'POST') {
       if (!deps.transcribe) throw new HttpError(501, 'voice replies are not configured on this server')
-      if (!voiceLimiter.allow(device.id)) throw new HttpError(429, 'slow down')
+      // Keyed on the Telegram account, so extra devices do not buy extra spend.
+      if (!voiceLimiter.allow(`tg:${device.telegramUserId}`)) throw new HttpError(429, 'slow down')
       const pcm = await readBody(req, MAX_VOICE_BYTES)
       if (pcm.length < 3200) throw new HttpError(400, 'too short: hold to speak a little longer')
       let raw: string
@@ -353,5 +363,9 @@ export function createHttpServer(deps: HttpDeps) {
       return sendJson(res, 500, { error: 'internal error' })
     }
   })
+  // Slow clients cannot hold sockets open indefinitely.
+  server.requestTimeout = 30_000
+  server.headersTimeout = 15_000
+  server.keepAliveTimeout = 5_000
   return server
 }
