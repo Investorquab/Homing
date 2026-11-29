@@ -143,6 +143,20 @@ export class FakeTelegram {
     })
   }
 
+  /** A location the user forwarded from someone else's message. */
+  forwardedLocation(user: TgUser, loc: TgLocation): void {
+    this.push({
+      message: {
+        message_id: this.nextMessageId++,
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: user.id, type: 'private' },
+        from: user,
+        forward_origin: { type: 'user', date: Math.floor(Date.now() / 1000) - 60 },
+        location: loc,
+      },
+    })
+  }
+
   /** Wait until the bot has sent a message matching `pred` (or time out). */
   async waitForSent(pred: (m: SentMessage) => boolean, timeoutMs = 3000): Promise<SentMessage> {
     const end = Date.now() + timeoutMs
