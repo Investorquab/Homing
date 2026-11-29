@@ -14,7 +14,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "== packages"
 apt-get update -qq
-apt-get install -y -qq curl ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https sqlite3 >/dev/null
+apt-get install -y -qq curl ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https iproute2 >/dev/null
 
 # The service runs /usr/bin/node as the homing user, so Node must be a system
 # install (a per-user nvm install is not visible to that user).
