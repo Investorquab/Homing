@@ -21,8 +21,12 @@ export interface BotDeps {
 }
 
 export function displayName(u: TgUser): string {
-  const name = [u.first_name, u.last_name ? `${u.last_name.slice(0, 1)}.` : ''].join(' ').trim()
-  return name.slice(0, 40) || 'Friend'
+  // Slice by Unicode code points, not UTF-16 units: a name with an emoji is a
+  // surrogate pair, and cutting it in half yields a lone surrogate, which the
+  // Telegram Bot API rejects with "strings must be encoded in UTF-8".
+  const initial = u.last_name ? `${Array.from(u.last_name)[0] ?? ''}.` : ''
+  const name = [u.first_name, initial].join(' ').trim()
+  return Array.from(name).slice(0, 40).join('') || 'Friend'
 }
 
 export const BOT_COMMANDS = [
