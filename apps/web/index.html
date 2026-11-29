@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Homing: find your friend in a crowd, heads up</title>
+  <meta name="description" content="Your friend shares their Telegram live location. Your Even G2 glasses show one arrow and the distance. Reply with a tap or your voice." />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:title" content="Homing: find your friend in a crowd, heads up" />
+  <meta property="og:description" content="Telegram live location on Even G2 glasses: one arrow, the distance, a one-tap reply." />
+  <meta property="og:image" content="assets/lens-tracking.png" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg:#07090a; --panel:#0e1312; --line:#1b2523; --text:#e8f0ea; --muted:#8c9c95; --green:#4dff88; --green-2:#1f9a55; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body { font: 17px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; }
+    nav .links { display: flex; gap: 18px; font-size: 15px; color: var(--muted); }
+    nav .links a { text-decoration: none; }
+    nav .links a:hover { color: var(--text); }
+    .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: center; padding: 48px 0 72px; }
+    .eyebrow { color: var(--green); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; }
+    h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.04; margin: 0 0 20px; letter-spacing: -.02em; }
+    h1 em { font-style: normal; color: var(--green); text-shadow: 0 0 24px rgba(77,255,136,.35); }
+    .lede { color: #c5d2cb; font-size: 19px; margin: 0 0 28px; max-width: 34em; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 14px; font-weight: 650; text-decoration: none; border: 1px solid var(--green-2); }
+    .btn.primary { background: var(--green); color: #04140a; border-color: var(--green); box-shadow: 0 8px 30px rgba(77,255,136,.18); }
+    .btn:hover { transform: translateY(-1px); }
+    .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+    .lens { position: relative; margin: 0; border-radius: 22px; padding: 14px; background: linear-gradient(160deg, #111816, #070909); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(77,255,136,.05) inset; }
+    .lens img { display: block; width: 100%; height: auto; border-radius: 12px; filter: drop-shadow(0 0 10px rgba(77,255,136,.28)); }
+    .lens figcaption { color: var(--muted); font-size: 13px; margin: 10px 4px 0; }
+    section { padding: 64px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(26px, 3.2vw, 36px); margin: 0 0 12px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0 0 36px; max-width: 40em; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .step { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .step img { width: 100%; height: auto; border-radius: 10px; display: block; }
+    .step h3 { font-size: 17px; margin: 14px 0 6px; }
+    .step p { margin: 0; color: var(--muted); font-size: 15px; }
+    .num { color: var(--green); font-weight: 700; margin-right: 6px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .card h3 { margin: 0 0 10px; font-size: 18px; }
+    ul.clean { margin: 0; padding-left: 20px; color: #c5d2cb; }
+    ul.clean li { margin-bottom: 8px; }
+    .moments { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 14px; font-size: 15px; color: #c5d2cb; }
+    footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+    code { background: #121a18; border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: .92em; }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 24px; }
+      .steps, .grid2 { grid-template-columns: 1fr; }
+      nav .links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./"><img src="assets/icon.svg" alt="" />Homing</a>
+      <div class="links"><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="app/">Try it</a></div>
+    </nav>
+
+    <header class="hero">
+      <div>
+        <p class="eyebrow">For Even G2 · Telegram live location</p>
+        <h1>Find your friend in a crowd. <em>Heads up.</em></h1>
+        <p class="lede">Your friend shares their Telegram live location. Your glasses show one arrow and the distance, turning as you walk. When you see them, reply with a tap, or just say it.</p>
+        <div class="cta">
+          <a class="btn primary" href="app/">Try the demo walk in your browser</a>
+          <a class="btn" id="bot" href="https://t.me/" target="_blank" rel="noopener">Open the bot in Telegram</a>
+        </div>
+        <p class="note">The demo needs no glasses, no account and no Telegram. Use the on-screen touchpad or your keyboard.</p>
+      </div>
+      <figure class="lens">
+        <img src="assets/lens-tracking.png" width="576" height="288" alt="The G2 lens: an arrow pointing ahead, Sam 290 metres away, about 2 minutes to meet" />
+        <figcaption>The real G2 lens (Even Hub simulator, 576 × 288): Sam is 290 m ahead, about 2 minutes away.</figcaption>
+      </figure>
+    </header>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">No new app for your friend: they use the Telegram they already have. Live locations there are opt-in, time-limited and stop on their own.</p>
+      <div class="steps">
+        <div class="step"><img src="assets/lens-pairing.png" width="576" height="288" alt="Pairing screen with a six-digit code" /><h3><span class="num">1</span>Pair once</h3><p>Open Homing on your G2 and send the six-digit code to the bot. Then send <code>/meet</code> and forward the link to your friend.</p></div>
+        <div class="step"><img src="assets/lens-tracking.png" width="576" height="288" alt="Arrow, distance and time to meet" /><h3><span class="num">2</span>Walk toward the arrow</h3><p>When they share a live location, the lens shows the way, the distance and the time to meet. It updates as both of you move.</p></div>
+        <div class="step"><img src="assets/lens-close.png" width="576" height="288" alt="Close screen: 13 metres, look up and wave" /><h3><span class="num">3</span>Look up and wave</h3><p>Within 30 m the lens says so. Tap to send "I see you", or hold the touchpad and speak a reply into their Telegram chat.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap grid2">
+      <div class="card">
+        <h3>Made for the moments a phone map fails</h3>
+        <p style="color:var(--muted);margin:0 0 14px">Your hands are full, the crowd is moving, and the blue dot keeps spinning.</p>
+        <div class="moments"><span class="chip">Airport arrivals</span><span class="chip">Festivals and stadiums</span><span class="chip">Busy malls</span><span class="chip">Station pickups</span><span class="chip">Finding your kid at a theme park</span><span class="chip">Guiding a group</span></div>
+      </div>
+      <div class="card">
+        <h3>Read, then act, in seconds</h3>
+        <ul class="clean">
+          <li><b>Tap</b>: pick a quick reply ("I see you", "Wait there", "On my way").</li>
+          <li><b>Hold and speak</b>: your words are written down and shown for a yes before anything is sent.</li>
+          <li><b>Swipe</b>: switch between several people sharing at once.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>Private by design</h2>
+      <p class="sub">Homing never sees more than your friend chose to share, and keeps it no longer than they share it.</p>
+      <div class="grid2">
+        <div class="card"><h3>What Homing keeps</h3><ul class="clean"><li>Positions live in memory only and are deleted the moment a live location ends, is stopped or expires.</li><li>On disk: who paired with whom (Telegram ids and first names), and hashed device tokens. Never a position, never message text.</li></ul></div>
+        <div class="card"><h3>Who sees what</h3><ul class="clean"><li>Only the person who invited your friend sees them, on their own glasses.</li><li><code>/stop</code> ends it now. <code>/forget</code> deletes everything about you.</li><li>Open source (MIT): read exactly what the server does.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">Homing was built for the Heads Up hackathon (Even Realities × TVM Ventures × Daos Hub, November 2026). Glasses screens on this page are real captures from the Even Hub simulator.</div>
+  </footer>
+
+  <script>
+    fetch('api/info').then(r => r.ok ? r.json() : null).then(info => {
+      if (info && info.botUrl) document.getElementById('bot').href = info.botUrl
+    }).catch(() => {})
+  </script>
+</body>
+</html>
