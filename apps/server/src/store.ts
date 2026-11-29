@@ -233,6 +233,27 @@ export class Store {
     return device
   }
 
+  /**
+   * Pair a wearer straight from a verified Telegram identity (the Mini App),
+   * with no 6-digit code. Same per-account device cap as code pairing.
+   */
+  pairDirect(user: { id: number; name: string }): { device: Device; token: string } {
+    this.prune()
+    const existing = this.devicesOf(user.id).sort((a, b) => a.createdAt - b.createdAt)
+    while (existing.length >= MAX_DEVICES_PER_USER) this.unpair(existing.shift()!.id)
+    const token = newId(32)
+    const device: Device = {
+      id: newId(),
+      tokenHash: hashToken(token),
+      telegramUserId: user.id,
+      name: user.name,
+      createdAt: this.clock(),
+    }
+    this.devices.set(device.id, device)
+    this.save()
+    return { device, token }
+  }
+
   deviceByToken(token: string): Device | undefined {
     if (!token || token.length > 200) return undefined
     const h = Buffer.from(hashToken(token), 'hex')

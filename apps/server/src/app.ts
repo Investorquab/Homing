@@ -38,6 +38,7 @@ export async function startApp(config: Config, opts: { clock?: () => number; log
     store,
     tg,
     bot,
+    botToken: config.botToken,
     botUsername: () => botUsername,
     transcribe: stt ? pcm => transcribe(pcm, stt) : null,
     glassesDist: config.glassesDist,

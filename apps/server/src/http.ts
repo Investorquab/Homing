@@ -19,13 +19,20 @@ import {
   type VoiceResponse,
 } from '@homing/core'
 import type { Bot } from './bot.js'
+import { MINIAPP_HTML } from './miniapp.js'
 import type { Device, Store } from './store.js'
 import type { Telegram } from './telegram.js'
+import { verifyInitData } from './webapp-auth.js'
+
+/** How long a Telegram Mini App sign-in (initData) is accepted after it was issued. */
+const WEBAPP_MAX_AGE_MS = 24 * 60 * 60_000
 
 export interface HttpDeps {
   store: Store
   tg: Telegram
   bot: Bot
+  /** the bot token, used only to verify Mini App initData signatures */
+  botToken: string
   botUsername: () => string
   transcribe: ((pcm: Uint8Array) => Promise<string>) | null
   glassesDist: string | null
@@ -231,6 +238,17 @@ export function createHttpServer(deps: HttpDeps) {
       return sendJson(res, 200, { botUsername: deps.botUsername(), botUrl: `https://t.me/${deps.botUsername()}`, voice: deps.transcribe !== null })
     }
 
+    if (path === '/api/tg/auth' && method === 'POST') {
+      if (!pairLimiter.allow(clientIp(req))) throw new HttpError(429, 'slow down')
+      const b = await readJson(req)
+      const initData = typeof b.initData === 'string' ? b.initData : ''
+      const user = verifyInitData(initData, deps.botToken, clock(), WEBAPP_MAX_AGE_MS)
+      if (!user) throw new HttpError(401, 'could not verify your Telegram sign-in')
+      const { token, device } = store.pairDirect(user)
+      log('mini app sign-in')
+      return sendJson(res, 200, { token, name: device.name, botUsername: deps.botUsername() })
+    }
+
     const pairMatch = /^\/api\/pair\/([A-Za-z0-9_-]{10,64})$/.exec(path)
     if (pairMatch && method === 'GET') {
       if (!statusLimiter.allow(clientIp(req))) throw new HttpError(429, 'slow down')
@@ -346,6 +364,16 @@ export function createHttpServer(deps: HttpDeps) {
         return await api(req, res, path)
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'method not allowed')
+      if (path === '/tg' || path === '/tg/') {
+        // The Telegram Mini App: self-contained, so it needs no build step and
+        // deploys inside the server bundle. It loads inside Telegram's webview,
+        // so the global X-Frame-Options: DENY must not apply here.
+        res.removeHeader('x-frame-options')
+        res.statusCode = 200
+        res.setHeader('content-type', 'text/html; charset=utf-8')
+        res.setHeader('cache-control', 'no-cache')
+        return res.end(MINIAPP_HTML)
+      }
       if (path === '/app') {
         res.statusCode = 301
         res.setHeader('location', '/app/')
