@@ -51,6 +51,11 @@ systemctl enable homing.service >/dev/null 2>&1
 systemctl enable --now homing-backup.timer >/dev/null 2>&1
 
 echo "== Caddy site"
+# Replace Caddy's stock placeholder site (it serves a demo page on :80).
+if grep -q 'root \* /usr/share/caddy' /etc/caddy/Caddyfile 2>/dev/null; then
+  cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.orig
+  : > /etc/caddy/Caddyfile
+fi
 if ! grep -q "^$DOMAIN {" /etc/caddy/Caddyfile 2>/dev/null; then
   sed "s/homing.example.com/$DOMAIN/" "$HERE/Caddyfile.example" | grep -v '^#' >> /etc/caddy/Caddyfile
 fi
