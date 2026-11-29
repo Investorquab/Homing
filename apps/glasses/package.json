@@ -1,0 +1,25 @@
+{
+  "name": "@homing/glasses",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Homing for Even G2: the glasses app (Even Hub WebView) and its phone companion page.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "build": "vite build",
+    "pack": "node scripts/pack.mjs",
+    "simulate": "evenhub-simulator http://127.0.0.1:5173"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16",
+    "@homing/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "0.2.0",
+    "@evenrealities/evenhub-simulator": "0.9.5",
+    "jsdom": "^25.0.1",
+    "vite": "^5.4.11"
+  }
+}
