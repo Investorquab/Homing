@@ -6,8 +6,10 @@ Built for **Heads Up: the Even Realities hackathon** (Even Realities × TVM Vent
 - **Track:** Messaging & News.
 - **Also entered for:** Best Telegram integration.
 
-**Try it:**
-- **In your browser, no glasses or account needed:** run it locally (see [Run it locally](#run-it-locally)), then open `/app/` and choose *Try the demo walk*.
+**Try it (live):**
+- **Landing page:** https://homing.185.7.81.139.sslip.io
+- **Browser demo, no glasses or account needed:** https://homing.185.7.81.139.sslip.io/app/ — choose *Try the demo walk*. (Or [run it locally](#run-it-locally).)
+- **Telegram bot:** https://t.me/homingtg_bot
 - **On G2 or in the Even Hub simulator:** load the app from `apps/glasses` (see below).
 
 ![The G2 lens: tracking, replying, sent, close](docs/screenshots/lens-tour.png)
