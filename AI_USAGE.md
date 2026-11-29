@@ -22,7 +22,7 @@ Homing was built by one developer working with **Claude Code**, an AI coding age
 - **Core.** The geometry, the lens view model and the demo walk, with 30 tests.
 - **Server.** The Telegram bot, the store, the HTTP API and speech-to-text, tested against a local fake of the Bot API, with 36 tests.
 - **Glasses app.**
-  - The controller, the G2 renderer, the browser preview lens and the phone companion page, with 13 tests.
+  - The controller, the G2 renderer, the browser preview lens and the phone companion page, with 15 tests.
   - An end-to-end run in the real Even Hub simulator, driven through its automation API, with a screenshot of every step.
 - **Breaking it.**
   - An internal attack audit ([audit.md](audit.md)): 5 findings. Each exploit was written as a test first, shown to succeed, then fixed and re-run.

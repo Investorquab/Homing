@@ -23,7 +23,7 @@ Built for **Heads Up: the Even Realities hackathon** (Even Realities × TVM Vent
 | Runs on | Even G2 (Even Hub SDK 0.0.16, WebView app), any phone with Telegram for the friend |
 | Telegram | Bot API: live location updates (`live_period`, `heading`, `horizontal_accuracy`), the proximity alert, deep links, replies back into the chat |
 | Stack | TypeScript; Node.js 22 server with no web framework; Vite for the glasses app; pnpm workspace |
-| Tests | **79 automated tests** (30 core, 13 glasses app, 36 server, including 9 security tests), plus an **end-to-end run in the Even Hub simulator** (8 checks, all PASS) |
+| Tests | **81 automated tests** (30 core, 15 glasses app, 36 server, including 9 security tests), plus an **end-to-end run in the Even Hub simulator** (8 checks, all PASS) |
 | Security | [Internal attack audit](audit.md): 5 findings, all fixed, each with a regression test |
 | Privacy | Positions in memory only, deleted when the share ends. On disk: pairings only |
 | Licence | MIT |

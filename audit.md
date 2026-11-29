@@ -15,7 +15,7 @@ There was no live deployment when this audit ran, so no production server was at
 |---|---|
 | Date | 29 November 2026 |
 | Commit audited | the commit that adds this file |
-| Test counts | 79 automated tests: 30 core, 13 glasses app, 36 server, including 9 security tests in `apps/server/test/security.test.ts` |
+| Test counts | 81 automated tests: 30 core, 15 glasses app, 36 server, including 9 security tests in `apps/server/test/security.test.ts` |
 | End-to-end | `scripts/sim-e2e.mjs`: 8 checks, all PASS, in Even Hub simulator 0.9.5 with SDK 0.0.16 |
 | Dependencies | `pnpm audit`: no known vulnerabilities, after upgrading the dev tooling (see below) |
 
