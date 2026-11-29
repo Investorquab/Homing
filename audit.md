@@ -23,7 +23,7 @@ There was no live deployment when this audit ran, so no production server was at
 
 | Area | Checks | Result | Notes |
 |---|---|---|---|
-| Leaks | secrets in the working tree and all 26 commits; the built glasses bundle | ✅ | The only hits are fake test tokens (`tok_…`) in a test file |
+| Leaks | secrets in the working tree and all 27 commits up to this report; the built glasses bundle | ✅ | The only hits are fake test tokens (`tok_…`) in a test file |
 | Pairing and identity | code guessing, code reuse, token handed out twice, token guessing, the token comparison | ✅ after F-1 | F-1 fixed |
 | Who sees whom | wearer B reading or messaging wearer A's friend; using someone else's invite; strangers sharing locations; forwarded locations | ✅ after F-4 | Wearer isolation held from the start |
 | Privacy promises | positions on disk, positions after a share ends or expires, `/stop`, `/forget`, restarts | ✅ | Tested in `app.test.ts` › privacy |
