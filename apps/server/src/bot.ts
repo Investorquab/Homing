@@ -82,6 +82,10 @@ export function createBot(deps: BotDeps) {
     if (code !== null) {
       if (!isPrivate) return
       const device = store.completePairing(code, { id: from.id, name })
+      if (device === 'blocked') {
+        await reply(msg.chat.id, 'Too many wrong codes. Wait 10 minutes, then send the code your glasses show.')
+        return
+      }
       if (!device) {
         await reply(msg.chat.id, 'That code is wrong or expired. Open Homing on your glasses to get a fresh one.')
         return
@@ -209,6 +213,8 @@ export function createBot(deps: BotDeps) {
         store.markProximity(msg.proximity_alert_triggered.watcher.id)
         return
       }
+      // A forwarded location is someone else's position, not the sender's.
+      if (msg.location && msg.forward_origin) return
       if (msg.location) return await onLocation(msg, from, edited)
       if (msg.text && !edited) return await onText(msg, from)
     } catch (e) {

@@ -69,6 +69,11 @@ interface Persisted {
 }
 
 export const LINK_TTL_MS = 24 * 60 * 60_000
+/** Paired glasses kept per Telegram account; pairing a 6th unpairs the oldest. */
+export const MAX_DEVICES_PER_USER = 5
+/** Wrong pairing codes a Telegram account may send per window. */
+export const MAX_PAIR_FAILURES = 5
+export const PAIR_FAILURE_WINDOW_MS = 10 * 60_000
 /** Telegram's "until I stop" live period; we cap how long we trust it. */
 const INDEFINITE_LIVE_PERIOD = 0x7fffffff
 const MAX_LIVE_MS = 24 * 60 * 60_000
@@ -95,6 +100,7 @@ export class Store {
   private links: Link[] = []
   private shares = new Map<number, Share>()
   private deviceFixes = new Map<string, DeviceFix>()
+  private pairFailures = new Map<number, { n: number; until: number }>()
   private readonly file: string | null
 
   constructor(dataDir: string | null, private readonly clock: () => number = Date.now) {
@@ -191,12 +197,27 @@ export class Store {
     return p.result
   }
 
-  /** The bot calls this when a user sends a code. Returns the new device, or null for a bad code. */
-  completePairing(code: string, user: { id: number; name: string }): Device | null {
+  /**
+   * The bot calls this when a user sends a code. Returns the new device,
+   * 'blocked' after too many wrong codes (brute-force guard), or null for a bad code.
+   */
+  completePairing(code: string, user: { id: number; name: string }): Device | 'blocked' | null {
     this.prune()
+    const now = this.clock()
+    const fails = this.pairFailures.get(user.id)
+    if (fails && fails.until > now && fails.n >= MAX_PAIR_FAILURES) return 'blocked'
     const pairId = this.codes.get(code)
     const p = pairId ? this.pairings.get(pairId) : undefined
-    if (!p || p.result) return null
+    if (!p || p.result) {
+      const f = fails && fails.until > now ? fails : { n: 0, until: now + PAIR_FAILURE_WINDOW_MS }
+      f.n += 1
+      this.pairFailures.set(user.id, f)
+      if (this.pairFailures.size > 50_000) this.pairFailures.clear()
+      return f.n >= MAX_PAIR_FAILURES ? 'blocked' : null
+    }
+    // Cap devices per account so one account cannot multiply per-device limits.
+    const existing = this.devicesOf(user.id).sort((a, b) => a.createdAt - b.createdAt)
+    while (existing.length >= MAX_DEVICES_PER_USER) this.unpair(existing.shift()!.id)
     const token = newId(32)
     const device: Device = {
       id: newId(),

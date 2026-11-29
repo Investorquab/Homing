@@ -33,6 +33,8 @@ export interface TgMessage {
   from?: TgUser
   text?: string
   location?: TgLocation
+  /** set when the message was forwarded from somewhere else */
+  forward_origin?: { type: string; date: number }
   proximity_alert_triggered?: { traveler: TgUser; watcher: TgUser; distance: number }
 }
 
