@@ -135,6 +135,32 @@ describe('first run', () => {
     expect(card.main).toContain('IS CLOSE')
   })
 
+  it('stops at the meeting point instead of looping, and offers a replay', async () => {
+    stubFetch({})
+    app = new HomingApp(g, new Api('http://srv'), clock)
+    await app.start()
+    await g.send({ type: 'select', index: 0 })
+    now = NOW + 300_000
+    await g.send({ type: 'menu', id: 999 }) // any input re-renders
+    const card = g.last
+    if (card.kind !== 'card') throw new Error(card.kind)
+    expect(card.main).toContain('IS CLOSE')
+    expect(card.hint).toBe('DEMO done · Menu: replay · Double-tap: leave')
+    expect(g.menus.at(-1)!.map(m => m.label)).toContain('Replay the demo walk')
+  })
+
+  it('explains voice in the demo, and the message survives letting go', async () => {
+    stubFetch({})
+    app = new HomingApp(g, new Api('http://srv'), clock)
+    await app.start()
+    await g.send({ type: 'select', index: 0 })
+    await g.send({ type: 'hold' })
+    await g.send({ type: 'release' })
+    const page = g.last
+    expect(page.kind === 'text' && page.text).toContain('Voice replies need paired glasses')
+    expect(g.mic).toBe(false)
+  })
+
   it('swipes between friends in the demo (group mode)', async () => {
     stubFetch({})
     app = new HomingApp(g, new Api('http://srv'), clock)

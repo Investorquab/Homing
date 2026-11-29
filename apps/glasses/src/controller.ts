@@ -186,8 +186,8 @@ export class HomingApp {
   private world(): { me: Me | null; friends: Friend[]; now: number } {
     const now = this.clock()
     if (this.mode === 'demo') {
-      const loop = DEMO_LENGTH_S + 12
-      const t = ((now - this.demoStart) / 1000) % loop
+      // The walk plays once and stops at the meeting point; "Replay" restarts it.
+      const t = Math.min(DEMO_LENGTH_S, (now - this.demoStart) / 1000)
       const w = demoWorld(t, now)
       return { ...w, now }
     }
@@ -231,6 +231,7 @@ export class HomingApp {
       return [
         { id: MENU.reply, label: 'Reply' },
         { id: MENU.next, label: 'Next friend' },
+        { id: MENU.demo, label: 'Replay the demo walk' },
         { id: MENU.leaveDemo, label: 'Leave the demo' },
       ]
     return [{ id: MENU.demo, label: 'Try the demo walk' }]
@@ -245,7 +246,7 @@ export class HomingApp {
     if (o?.type === 'toast') return { kind: 'text', text: o.text }
     if (o?.type === 'replies') {
       const f = this.selectedFriend()
-      return { kind: 'list', title: `Reply to ${f ? shortName(f.name) : 'friend'}`, items: [...QUICK_REPLIES.map(r => r.label), 'Speak a reply', 'Back'] }
+      return { kind: 'list', title: `Reply to ${f ? shortName(f.name) : 'friend'}   (double-tap: back)`, items: [...QUICK_REPLIES.map(r => r.label), 'Speak a reply'] }
     }
     if (o?.type === 'confirm') {
       return { kind: 'text', text: `Send to ${shortName(o.friendName)}?\n\n"${o.text}"\n\nTap: send   Double-tap: cancel` }
@@ -274,7 +275,10 @@ export class HomingApp {
 
     const text = lensText(view, { paired: this.api.paired, demo: this.mode === 'demo' })
     let hint = text.hint
-    if (this.mode === 'demo') hint = view.kind === 'waiting' ? text.hint : `DEMO · ${hint}`
+    if (this.mode === 'demo') {
+      const done = (this.clock() - this.demoStart) / 1000 >= DEMO_LENGTH_S
+      hint = done ? 'DEMO done · Menu: replay · Double-tap: leave' : `DEMO · ${hint}`
+    }
     if (this.status && this.mode === 'live') hint = `! ${this.status}`
     return { kind: 'card', main: text.main, hint, arrow: arrowFor(view) }
   }
@@ -310,6 +314,7 @@ export class HomingApp {
     const o = this.overlay
 
     if (o?.type === 'toast') {
+      if (i.type === 'release') return // the hold that raised this toast just ended
       this.overlay = null
       return this.render()
     }
@@ -434,7 +439,8 @@ export class HomingApp {
     }
     if (index === QUICK_REPLIES.length) {
       this.overlay = null
-      this.toast('Hold the touchpad and speak, then let go.', 2200)
+      if (this.voiceAvailable()) this.toast('Hold the touchpad and speak,\nthen let go.', 2200)
+      else this.toast(this.voiceUnavailableText(), 3500)
       return
     }
     this.overlay = null
@@ -455,13 +461,22 @@ export class HomingApp {
 
   // ---------- voice ----------
 
+  private voiceAvailable(): boolean {
+    return this.mode === 'live' && this.api.paired && this.state?.voice === true
+  }
+
+  private voiceUnavailableText(): string {
+    if (this.mode === 'demo') return 'Voice replies need paired glasses\nand a server with speech-to-text.\nIn the demo, pick a quick reply.'
+    return 'Voice replies are off on this server.\nPick a quick reply instead.'
+  }
+
   private async startListening() {
     if (!this.selectedFriend()) {
       this.toast('Nobody to reply to yet.')
       return
     }
-    if (!this.api.paired || !this.state?.voice) {
-      this.toast(this.api.paired ? 'Voice replies are off on this server.\nPick a quick reply instead.' : 'Voice needs paired glasses.\nIn the demo, pick a quick reply.', 2600)
+    if (!this.voiceAvailable()) {
+      this.toast(this.voiceUnavailableText(), 3500)
       return
     }
     this.pcm = []
