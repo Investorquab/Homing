@@ -171,7 +171,7 @@ export function lensText(view: View, opts: { paired: boolean; demo: boolean }): 
       main: opts.paired
         ? 'HOMING\n\nNo one is sharing yet.\nIn the bot, send /meet and\nforward the link to a friend.'
         : 'HOMING\n\nNot paired yet.',
-      hint: 'Hold menu: Demo · Double-tap: exit',
+      hint: 'Tap then hold: menu · Double-tap: exit',
     }
   }
   if (view.kind === 'need-me') {
