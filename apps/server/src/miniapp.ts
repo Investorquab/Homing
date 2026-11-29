@@ -1,9 +1,9 @@
 // The Homing Telegram Mini App: a self-contained page served at /tg/.
 //
 // Kept as one string (no build step; travels inside the server bundle). Its
-// inline script uses string concatenation and plain quotes only -- no
-// backticks and no ${...} -- so the whole page lives in this template literal
-// without escaping.
+// inline script uses string concatenation and plain quotes only (no backticks
+// and no ${...}) so the whole page lives in this template literal without
+// escaping.
 
 export const MINIAPP_HTML = `<!doctype html>
 <html lang="en">
@@ -18,56 +18,52 @@ export const MINIAPP_HTML = `<!doctype html>
     --accent:#4aa8ff; --accent-ink:#04121f; --ok:#37d39b; --warn:#ffb020; --line:#27303a;
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; }
+  html,body { margin:0; }
   body {
     background: var(--tg-theme-bg-color, var(--bg));
     color: var(--tg-theme-text-color, var(--fg));
     font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
-    display:flex; flex-direction:column; min-height:100%;
+    padding: env(safe-area-inset-top) 16px calc(16px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:14px;
   }
-  header { padding:14px 2px 6px; }
+  header { padding:12px 2px 0; }
   .brand { font-weight:700; font-size:20px; letter-spacing:.2px; display:flex; align-items:center; gap:8px; }
   .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); }
   .dot.live { background:var(--ok); box-shadow:0 0 0 4px rgba(55,211,155,.18); }
   .status { color:var(--tg-theme-hint-color,var(--muted)); font-size:13.5px; margin-top:3px; min-height:17px; }
-  main { flex:1; display:flex; flex-direction:column; align-items:center; gap:16px; padding-top:6px; }
+  .finder { display:flex; flex-direction:column; align-items:center; gap:12px; }
   .dial {
-    position:relative; width:min(66vw,260px); aspect-ratio:1; border-radius:50%;
+    position:relative; width:min(54vw,210px); aspect-ratio:1; border-radius:50%;
     background: var(--tg-theme-secondary-bg-color, var(--card)); border:1px solid var(--line);
-    display:grid; place-items:center; box-shadow:0 10px 40px rgba(0,0,0,.25);
+    display:grid; place-items:center; box-shadow:0 10px 36px rgba(0,0,0,.22);
   }
   .dial svg { position:absolute; inset:0; width:100%; height:100%; }
   #needle { transform-box:fill-box; transform-origin:50% 50%; transition:transform .35s ease; }
   .center { position:relative; text-align:center; z-index:2; }
-  .dist { font-size:38px; font-weight:700; line-height:1; }
-  .dist small { font-size:15px; font-weight:600; color:var(--tg-theme-hint-color,var(--muted)); }
-  .subdial { color:var(--tg-theme-hint-color,var(--muted)); font-size:12px; margin-top:6px; min-height:14px; }
-  .who { font-size:17px; font-weight:600; min-height:22px; text-align:center; }
+  .dist { font-size:34px; font-weight:700; line-height:1; }
+  .dist small { font-size:14px; font-weight:600; color:var(--tg-theme-hint-color,var(--muted)); }
+  .subdial { color:var(--tg-theme-hint-color,var(--muted)); font-size:12px; margin-top:5px; min-height:14px; }
+  .who { font-size:16px; font-weight:600; min-height:20px; text-align:center; }
   .who.close { color:var(--ok); }
-  .panel { width:100%; max-width:460px; display:flex; flex-direction:column; gap:12px; }
-  .card { background:var(--tg-theme-secondary-bg-color,var(--card)); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
-  .card h2 { margin:0 0 8px; font-size:15px; }
-  .steps { margin:0; padding-left:18px; color:var(--tg-theme-hint-color,var(--muted)); font-size:14px; }
-  .steps li { margin:4px 0; }
   .replies { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
   .chip {
     appearance:none; border:1px solid var(--line); border-radius:999px; padding:9px 13px; font-size:14px; font-weight:600;
     color:var(--tg-theme-text-color,var(--fg)); background:var(--tg-theme-secondary-bg-color,var(--card)); cursor:pointer;
   }
   .chip.primary { background:var(--tg-theme-button-color,var(--accent)); color:var(--tg-theme-button-text-color,var(--accent-ink)); border-color:transparent; }
-  .actions { width:100%; max-width:460px; display:flex; flex-direction:column; gap:10px; margin-top:2px; }
+  .card { background:var(--tg-theme-secondary-bg-color,var(--card)); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h2 { margin:0 0 8px; font-size:15px; }
+  .steps { margin:0; padding-left:18px; color:var(--tg-theme-hint-color,var(--muted)); font-size:14px; }
+  .steps li { margin:5px 0; }
+  .actions { display:flex; flex-direction:column; gap:10px; }
   .btn {
-    appearance:none; border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:16px; font-weight:600;
+    appearance:none; border:1px solid var(--line); border-radius:12px; padding:13px 16px; font-size:15px; font-weight:600;
     color:var(--tg-theme-text-color,var(--fg)); background:var(--tg-theme-secondary-bg-color,var(--card)); cursor:pointer;
   }
   .btn.primary { background:var(--tg-theme-button-color,var(--accent)); color:var(--tg-theme-button-text-color,var(--accent-ink)); border-color:transparent; }
-  .btn.ghost { background:transparent; }
-  .btn[disabled] { opacity:.55; }
-  .hint { color:var(--tg-theme-hint-color,var(--muted)); font-size:13px; text-align:center; min-height:15px; margin:0 0 10px; }
   [hidden] { display:none !important; }
   .toast {
-    position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%);
     background:var(--ok); color:#04231a; padding:10px 16px; border-radius:999px; font-weight:600; opacity:0;
     transition:opacity .2s; pointer-events:none; z-index:10; max-width:90vw; text-align:center;
   }
@@ -78,9 +74,10 @@ export const MINIAPP_HTML = `<!doctype html>
 <body>
   <header>
     <div class="brand"><span id="dot" class="dot"></span> Homing</div>
-    <div id="status" class="status">Starting&hellip;</div>
+    <div id="status" class="status">Starting.</div>
   </header>
-  <main>
+
+  <div class="finder">
     <div class="dial">
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="47" fill="none" stroke="var(--line)" stroke-width="1"></circle>
@@ -90,32 +87,28 @@ export const MINIAPP_HTML = `<!doctype html>
         </g>
       </svg>
       <div class="center">
-        <div class="dist" id="dist">&mdash;</div>
+        <div class="dist" id="dist">&middot;</div>
         <div class="subdial" id="subdial"></div>
       </div>
     </div>
     <div id="who" class="who"></div>
+    <div id="replies" class="replies" hidden></div>
+  </div>
 
-    <div class="panel">
-      <div id="replies" class="replies" hidden></div>
+  <div class="card">
+    <h2>How to find a friend</h2>
+    <ol class="steps">
+      <li>Tap <b>Invite a friend</b> below and send them the link.</li>
+      <li>They open it and tap <b>Share Live Location</b> in Telegram. No app to install.</li>
+      <li>The arrow points at them with the distance. Walk until it points up.</li>
+    </ol>
+  </div>
 
-      <div id="intro" class="card" hidden>
-        <h2>Find a friend in the crowd</h2>
-        <ol class="steps">
-          <li>Tap <b>Invite a friend</b> and send them the link.</li>
-          <li>They open it and tap <b>Share&nbsp;Live&nbsp;Location</b> in Telegram &mdash; no app to install.</li>
-          <li>The arrow above points straight at them, with the distance. Walk until it points up.</li>
-        </ol>
-      </div>
-    </div>
-
-    <div class="actions">
-      <button id="invite" class="btn primary">Invite a friend</button>
-      <button id="enable" class="btn" hidden>Enable location</button>
-      <button id="compass" class="btn ghost" hidden>Enable compass</button>
-    </div>
-    <p class="hint" id="hint"></p>
-  </main>
+  <div class="actions">
+    <button id="invite" class="btn primary">Invite a friend</button>
+    <button id="enable" class="btn" hidden>Enable location</button>
+    <button id="compass" class="btn" hidden>Enable compass</button>
+  </div>
   <div id="toast" class="toast"></div>
 
 <script>
@@ -135,8 +128,7 @@ export const MINIAPP_HTML = `<!doctype html>
   try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
 
   var myFix = null, heading = 0, headingKnown = false;
-  var friend = null, waiting = [], lastPost = 0, authing = false;
-  var usingLM = false;
+  var friend = null, waiting = [], lastPost = 0, authing = false, usingLM = false;
 
   var REPLIES = [
     { id: 'see', label: 'I see you \u{1F44B}', primary: true },
@@ -155,6 +147,16 @@ export const MINIAPP_HTML = `<!doctype html>
   }
   function headers() { var h = { 'content-type': 'application/json' }; if (token) h.authorization = 'Bearer ' + token; return h; }
   function showEnable(label) { var b = $('enable'); b.textContent = label; b.hidden = false; }
+
+  // ---------- the native Telegram button, always visible at the bottom ----------
+  var MB = (tg && tg.MainButton) ? tg.MainButton : null;
+  function setupMainButton() {
+    if (!MB) return;                 // not in Telegram: the in-page button is used instead
+    $('invite').hidden = true;       // avoid showing two invite buttons
+    MB.setText('Invite a friend');
+    MB.onClick(doInvite);
+    MB.show();
+  }
 
   // ---------- sign in with Telegram initData ----------
   function signIn() {
@@ -189,7 +191,6 @@ export const MINIAPP_HTML = `<!doctype html>
     if (myFix.speed != null) body.speed = myFix.speed;
     fetch('/api/me/location', { method: 'POST', headers: headers(), body: JSON.stringify(body) }).catch(function () {});
   }
-
   function startLocation() {
     var lm = (tg && tg.LocationManager) ? tg.LocationManager : null;
     var canLM = !!(lm && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0'));
@@ -219,7 +220,7 @@ export const MINIAPP_HTML = `<!doctype html>
       function (p) { var c = p.coords; onFix({ lat: c.latitude, lon: c.longitude, accuracy: c.accuracy, heading: c.heading, speed: c.speed }); },
       function (err) {
         if (err && err.code === 1) { setStatus('Location permission is off.'); showEnable('Enable location'); }
-        else setStatus('Waiting for a GPS fix&hellip;');
+        else setStatus('Waiting for a GPS fix.');
       },
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }
     );
@@ -306,37 +307,36 @@ export const MINIAPP_HTML = `<!doctype html>
       needle.setAttribute('opacity', '1'); needle.setAttribute('transform', 'rotate(' + rot.toFixed(0) + ')');
       var f = fmtDist(d);
       $('dist').innerHTML = f.n + ' <small>' + f.u + '</small>';
-      $('subdial').textContent = headingKnown ? 'walk until the arrow points up' : 'north-up — enable compass to steer';
+      $('subdial').textContent = headingKnown ? 'walk until the arrow points up' : 'north up (enable compass to steer)';
       var close = d <= 30;
-      $('who').textContent = close ? ('Look up — ' + friend.name + ' is right here') : (friend.name + ' · ' + fmtEta(d, myFix.speed));
+      $('who').textContent = close ? ('Look up, ' + friend.name + ' is right here') : (friend.name + ' · ' + fmtEta(d, myFix.speed));
       $('who').className = close ? 'who close' : 'who';
-      $('replies').hidden = false; $('intro').hidden = true;
-      $('invite').textContent = 'Invite another friend'; $('invite').className = 'btn ghost';
+      $('replies').hidden = false;
       $('compass').hidden = headingKnown;
+      if (MB) MB.setText('Invite another friend'); else { $('invite').textContent = 'Invite another friend'; }
       setStatus('Tracking ' + friend.name + (myFix.accuracy ? ' · GPS ±' + Math.round(myFix.accuracy) + ' m' : ''));
       return;
     }
     // no one to point at yet
     setLive(false);
     needle.setAttribute('opacity', '0.22'); needle.setAttribute('transform', 'rotate(0)');
-    $('dist').innerHTML = '&mdash;'; $('subdial').textContent = '';
+    $('dist').innerHTML = '&middot;';
     $('replies').hidden = true; $('compass').hidden = true;
-    $('invite').textContent = 'Invite a friend'; $('invite').className = 'btn primary';
+    if (MB) MB.setText('Invite a friend'); else { $('invite').textContent = 'Invite a friend'; }
     if (waiting.length) {
-      $('who').textContent = waiting[0] + ' accepted — waiting for them to share';
-      $('who').className = 'who';
-      $('intro').hidden = true;
-      setStatus(myFix ? 'Ask ' + waiting[0] + ' to tap Share Live Location in Telegram.' : 'Getting your location…');
+      $('who').textContent = waiting[0] + ' accepted. Waiting for them to share.';
+      $('subdial').textContent = '';
+      setStatus(myFix ? 'Ask ' + waiting[0] + ' to tap Share Live Location in Telegram.' : 'Getting your location.');
     } else {
       $('who').textContent = '';
-      $('intro').hidden = false;
-      setStatus(myFix ? 'Ready. Invite a friend to begin.' : 'Getting your location…');
+      $('subdial').textContent = myFix ? 'ready' : '';
+      setStatus(myFix ? 'Ready. Invite a friend to begin.' : 'Getting your location.');
     }
   }
 
   // ---------- actions ----------
-  $('invite').addEventListener('click', function () {
-    $('invite').disabled = true;
+  function doInvite() {
+    if (MB) MB.showProgress(); else $('invite').disabled = true;
     fetch('/api/invite', { method: 'POST', headers: headers() })
       .then(function (r) { return r.ok ? r.json() : r.json().then(function (j) { throw new Error(j && j.error ? j.error : 'could not create a link'); }); })
       .then(function (data) {
@@ -345,8 +345,9 @@ export const MINIAPP_HTML = `<!doctype html>
         if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl); else window.open(shareUrl, '_blank');
       })
       .catch(function (e) { toast(e.message || 'Could not create a link', true); })
-      .then(function () { $('invite').disabled = false; });
-  });
+      .then(function () { if (MB) MB.hideProgress(); else $('invite').disabled = false; });
+  }
+  $('invite').addEventListener('click', doInvite);
   $('enable').addEventListener('click', function () {
     var lm = (tg && tg.LocationManager) ? tg.LocationManager : null;
     if (usingLM && lm && lm.openSettings) lm.openSettings(); else startGeo();
@@ -355,10 +356,11 @@ export const MINIAPP_HTML = `<!doctype html>
 
   // ---------- boot ----------
   buildReplies();
-  setStatus('Signing you in…');
+  setupMainButton();
+  setStatus('Signing you in.');
   ensureAuth().then(function (ok) {
     if (!ok) { render(); return; }
-    setStatus('Getting your location…');
+    setStatus('Getting your location.');
     startLocation();
     poll(); setInterval(poll, 2000);
   });

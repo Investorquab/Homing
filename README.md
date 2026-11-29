@@ -8,9 +8,9 @@ Built for **Heads Up: the Even Realities hackathon** (Even Realities × TVM Vent
 
 **Try it (live):**
 - **Landing page:** https://homing.185.7.81.139.sslip.io
-- **Browser demo, no glasses or account needed:** https://homing.185.7.81.139.sslip.io/app/ — choose *Try the demo walk*. (Or [run it locally](#run-it-locally).)
+- **Browser demo, no glasses or account needed:** https://homing.185.7.81.139.sslip.io/app/ , choose *Try the demo walk*. (Or [run it locally](#run-it-locally).)
 - **Telegram bot:** https://t.me/homingtg_bot
-- **Telegram Mini App (phone-first, no glasses needed):** open [@homingtg_bot](https://t.me/homingtg_bot) and tap the menu button — it signs you in with Telegram, asks for your location, and points an arrow at a friend who is sharing a live location.
+- **Telegram Mini App (phone-first, no glasses needed):** open [@homingtg_bot](https://t.me/homingtg_bot) and tap the menu button. It signs you in with Telegram, asks for your location, and points an arrow at a friend who is sharing a live location.
 - **On G2 or in the Even Hub simulator:** load the app from `apps/glasses` (see below).
 
 ![The G2 lens: tracking, replying, sent, close](docs/screenshots/lens-tour.png)
