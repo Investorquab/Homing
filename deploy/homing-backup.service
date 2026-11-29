@@ -1,0 +1,6 @@
+[Unit]
+Description=Back up Homing pairings (no positions are ever on disk)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homing/current/deploy/scripts/backup.sh

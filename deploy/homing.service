@@ -1,0 +1,47 @@
+[Unit]
+Description=Homing server (Telegram bot + G2 glasses API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homing
+Group=homing
+WorkingDirectory=/opt/homing/current/apps/server
+# Secrets and settings: root-only file, read by systemd before dropping privileges.
+EnvironmentFile=/etc/homing/homing.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=DATA_DIR=/var/lib/homing
+Environment=GLASSES_DIST=/opt/homing/current/apps/glasses/dist
+Environment=WEB_DIST=/opt/homing/current/apps/web
+ExecStart=/usr/bin/node /opt/homing/current/apps/server/dist/server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+# Hardening: no privileges, read-only system, write access only to the data folder.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/homing
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
