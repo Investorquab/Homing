@@ -15,7 +15,7 @@ It sits behind Caddy, which handles HTTPS.
   - Send `/newbot`, pick a name and a username.
   - Keep the token secret. Never paste it into a chat or commit it.
 - Optional: an API key for an OpenAI-compatible speech-to-text service (Groq, OpenAI, or your own Whisper server), for voice replies. Without it, voice replies are off and everything else works.
-- SSH access to the server, with sudo.
+- SSH access to the server as root, or as a user with passwordless sudo. `release.sh` runs `sudo` over a non-interactive SSH session, so it cannot type a sudo password.
 
 ## Layout on the server
 
