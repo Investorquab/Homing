@@ -387,7 +387,7 @@ export class Store {
   }
 
   /** What one wearer may see: their own position and the friends linked to them. */
-  viewFor(device: Device): { me: Me | null; friends: Friend[]; shareOwners: Map<string, Share> } {
+  viewFor(device: Device): { me: Me | null; friends: Friend[]; waiting: string[]; shareOwners: Map<string, Share> } {
     this.prune()
     const now = this.clock()
     let me: Me | null = null
@@ -398,17 +398,22 @@ export class Store {
     else if (dev) me = { fix: dev.fix, prev: dev.prev, source: 'device' }
 
     const friends: Friend[] = []
+    const waiting: string[] = []
     const shareOwners = new Map<string, Share>()
     const seen = new Set<number>()
     for (const l of this.links) {
       if (l.wearerUserId !== device.telegramUserId || seen.has(l.friendUserId) || l.friendUserId === device.telegramUserId) continue
       seen.add(l.friendUserId)
       const s = this.shareOf(l.friendUserId)
-      if (!s) continue
+      if (!s) {
+        // Accepted the invite, but is not sharing a live location yet.
+        waiting.push(l.friendName)
+        continue
+      }
       shareOwners.set(s.shareId, s)
       friends.push({ id: s.shareId, name: s.name, fix: s.fix, prev: s.prev, liveUntil: s.liveUntil, proximity: s.proximity })
     }
-    return { me, friends, shareOwners }
+    return { me, friends, waiting, shareOwners }
   }
 
   /** For tests and the privacy check: how many positions are held right now. */

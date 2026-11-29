@@ -63,6 +63,7 @@ function stateWithSam(): StateResponse {
     voice: true,
     me: { fix: { ...origin, heading: 0, speed: 1.3, at: NOW }, source: 'telegram' },
     friends: [{ id: 'share-1', name: 'Sam', fix: { ...sam, accuracy: 8, at: NOW - 2000 }, liveUntil: NOW + 600_000 }],
+    waiting: [],
   }
 }
 

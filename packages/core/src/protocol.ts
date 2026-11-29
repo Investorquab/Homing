@@ -24,6 +24,8 @@ export interface StateResponse {
   me: Me | null
   /** friends with an active live location for this wearer; ids are opaque */
   friends: Friend[]
+  /** names of friends who accepted an invite but are not sharing a location yet */
+  waiting: string[]
   botUsername: string
   /** server can transcribe voice replies */
   voice: boolean

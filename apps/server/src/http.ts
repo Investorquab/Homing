@@ -273,6 +273,7 @@ export function createHttpServer(deps: HttpDeps) {
         name: device.name,
         me: v.me,
         friends: v.friends,
+        waiting: v.waiting,
         botUsername: deps.botUsername(),
         voice: deps.transcribe !== null,
       }
