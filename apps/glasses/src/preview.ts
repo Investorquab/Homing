@@ -6,7 +6,7 @@
 import { ARROW_H, ARROW_W, drawArrow, type Palette } from './arrow.js'
 
 /** In the browser we draw the lens colours directly. */
-const PREVIEW_PALETTE: Palette = { on: '#4dff88', dim: '#1f9a55', bg: '#000000' }
+const PREVIEW_PALETTE: Palette = { on: '#4dff88', dim: '#1f9a55', bg: 'transparent' }
 import type { Fix, Glasses, Input, MenuItem, Page } from './lens.js'
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -36,6 +36,11 @@ export class LensView {
     return this.selected
   }
 
+  select(index: number): void {
+    this.selected = index
+    if (this.page) this.render(this.page)
+  }
+
   move(delta: number): void {
     if (this.page?.kind !== 'list') return
     const n = this.page.items.length
@@ -54,10 +59,16 @@ export class LensView {
       this.root.append(this.canvas, el('pre', 'lens-main', page.main), el('pre', 'lens-hint', page.hint))
     } else if (page.kind === 'list') {
       const ul = el('ul', 'lens-list')
-      page.items.forEach((item, i) => {
+      // The G2 list scrolls on its own; here we show a window around the selection.
+      const VISIBLE = 5
+      const first = Math.max(0, Math.min(this.selected - 2, page.items.length - VISIBLE))
+      page.items.slice(first, first + VISIBLE).forEach((item, k) => {
+        const i = first + k
         const li = el('li', i === this.selected ? 'sel' : '', item)
+        li.dataset.index = String(i)
         ul.append(li)
       })
+      if (first + VISIBLE < page.items.length) ul.append(el('li', 'more', '▼'))
       this.root.append(el('pre', 'lens-title', page.title), ul)
     } else {
       this.root.append(el('pre', 'lens-body', page.text))
@@ -89,7 +100,17 @@ export class PreviewGlasses implements Glasses {
     this.menuEl.hidden = true
     const frame = el('div', 'lens-frame')
     frame.append(this.view.root, this.menuEl)
-    host.append(frame, this.controls())
+    host.append(frame, this.controls(), el('p', 'keys', 'Keys: Enter = tap · ↑ ↓ = swipe · hold Space = speak · Esc = double-tap · M = menu. You can also click the lens.'))
+    this.view.root.addEventListener('click', e => {
+      const li = (e.target as HTMLElement).closest('li[data-index]') as HTMLElement | null
+      if (li) {
+        const index = Number(li.dataset.index)
+        this.view.select(index)
+        this.emit({ type: 'select', index })
+        return
+      }
+      this.press('tap')
+    })
     window.addEventListener('keydown', e => {
       if (e.target instanceof HTMLInputElement || e.repeat) return
       const map: Record<string, () => void> = {
@@ -169,6 +190,7 @@ export class PreviewGlasses implements Glasses {
     close.addEventListener('click', () => (this.menuEl.hidden = true))
     this.menuEl.append(close)
     this.menuEl.hidden = false
+    ;(this.menuEl.firstElementChild as HTMLButtonElement | null)?.focus()
   }
 
   private press(kind: 'tap' | 'up' | 'down' | 'double') {

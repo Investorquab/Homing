@@ -34,8 +34,11 @@ export function drawArrow(ctx: CanvasRenderingContext2D, spec: ArrowSpec, palett
   const ON = palette.on
   const DIM = palette.dim
   ctx.save()
-  ctx.fillStyle = palette.bg
-  ctx.fillRect(0, 0, w, h)
+  ctx.clearRect(0, 0, w, h)
+  if (palette.bg !== 'transparent') {
+    ctx.fillStyle = palette.bg
+    ctx.fillRect(0, 0, w, h)
+  }
   const cx = w / 2
   const cy = h / 2
   const r = Math.min(w, h) / 2 - 4
