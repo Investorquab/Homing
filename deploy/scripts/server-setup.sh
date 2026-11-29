@@ -16,13 +16,15 @@ echo "== packages"
 apt-get update -qq
 apt-get install -y -qq curl ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https sqlite3 >/dev/null
 
-if ! command -v node >/dev/null || [[ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]]; then
-  echo "== Node.js 22"
+# The service runs /usr/bin/node as the homing user, so Node must be a system
+# install (a per-user nvm install is not visible to that user).
+if [[ ! -x /usr/bin/node ]] || [[ "$(/usr/bin/node -p 'process.versions.node.split(".")[0]')" -lt 22 ]]; then
+  echo "== Node.js 22 (system-wide)"
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null
   apt-get install -y -qq nodejs >/dev/null
 fi
-corepack enable >/dev/null 2>&1 || npm install -g corepack >/dev/null
-corepack prepare pnpm@10.28.0 --activate >/dev/null
+[[ -x /usr/bin/corepack ]] || /usr/bin/npm install -g corepack >/dev/null
+/usr/bin/corepack enable >/dev/null 2>&1 || true
 
 if ! command -v caddy >/dev/null; then
   echo "== Caddy"

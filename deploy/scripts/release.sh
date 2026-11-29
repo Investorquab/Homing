@@ -31,7 +31,7 @@ install -d -o homing -g homing "$DIR"
 tar -xzf "/tmp/homing-$NAME.tar.gz" -C "$DIR"
 rm -f "/tmp/homing-$NAME.tar.gz"
 chown -R homing:homing "$DIR"
-sudo -u homing -H bash -c "cd '$DIR' && corepack pnpm install --frozen-lockfile --reporter=silent && corepack pnpm --filter @homing/server build >/dev/null && corepack pnpm --filter @homing/glasses build >/dev/null"
+sudo -u homing -H env PATH=/usr/bin:/bin COREPACK_ENABLE_DOWNLOAD_PROMPT=0 bash -c "cd '$DIR' && corepack pnpm install --frozen-lockfile --reporter=silent && corepack pnpm --filter @homing/server build >/dev/null && corepack pnpm --filter @homing/glasses build >/dev/null"
 chmod +x "$DIR"/deploy/scripts/*.sh
 
 echo "== switch"
